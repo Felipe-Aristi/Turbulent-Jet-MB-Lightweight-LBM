@@ -47,18 +47,18 @@ __device__ __forceinline__ void initializeTS(MomentsDevice A, const label_t x, c
 
     const real_t uy0 = shear_eps * shear_U0 * sinf(kx * xp) * (g1 + g2);
 
-    A.rho[id] = rho0;
+    A.m[midx(id, RHO)] = rho0;
 
-    A.ux[id] = ux0;
-    A.uy[id] = uy0;
-    A.uz[id] = static_cast<real_t>(0);
+    A.m[midx(id, UX)] = ux0;
+    A.m[midx(id, UY)] = uy0;
+    A.m[midx(id, UZ)] = static_cast<real_t>(0);
 
-    A.Pixx[id] = static_cast<real_t>(0);
-    A.Pixy[id] = static_cast<real_t>(0);
-    A.Piyy[id] = static_cast<real_t>(0);
-    A.Piyz[id] = static_cast<real_t>(0);
-    A.Pizz[id] = static_cast<real_t>(0);
-    A.Pixz[id] = static_cast<real_t>(0);
+    A.m[midx(id, PIXX)] = static_cast<real_t>(0);
+    A.m[midx(id, PIXY)] = static_cast<real_t>(0);
+    A.m[midx(id, PIYY)] = static_cast<real_t>(0);
+    A.m[midx(id, PIYZ)] = static_cast<real_t>(0);
+    A.m[midx(id, PIZZ)] = static_cast<real_t>(0);
+    A.m[midx(id, PIXZ)] = static_cast<real_t>(0);
 }
 
 #endif

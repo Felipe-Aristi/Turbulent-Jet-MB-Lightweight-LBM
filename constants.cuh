@@ -7,7 +7,7 @@
 
 // Steps
 inline constexpr int NSTEP = 5000000;
-inline constexpr int NOUTPUT = 1000;
+inline constexpr int NOUTPUT = 5000;
 inline constexpr int NSTATS_SAMPLE = 20;
 
 // Grid
@@ -22,8 +22,23 @@ inline constexpr label_t Ncells = NX * NY * NZ;
 // VELOCITY SET D2Q27 definition
 inline constexpr label_t Q = 27;
 
+// Moment storage
+inline constexpr label_t RHO = 0;
+inline constexpr label_t UX = 1;
+inline constexpr label_t UY = 2;
+inline constexpr label_t UZ = 3;
+inline constexpr label_t PIXX = 4;
+inline constexpr label_t PIXY = 5;
+inline constexpr label_t PIYY = 6;
+inline constexpr label_t PIYZ = 7;
+inline constexpr label_t PIZZ = 8;
+inline constexpr label_t PIXZ = 9;
+
+inline constexpr label_t NMOM = 10;
+
 // Memory sizes
 inline constexpr std::size_t bytesCell = std::size_t(Ncells) * sizeof(real_t);
+inline constexpr std::size_t bytesMoments = static_cast<std::size_t>(NMOM) * static_cast<std::size_t>(Ncells) * sizeof(real_t);
 
 // Jet parameters
 inline constexpr real_t jet_radius = static_cast<real_t>(7.0);

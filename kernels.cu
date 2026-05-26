@@ -122,3 +122,17 @@ __global__ void RCSKernel(const MomentsDevice A, MomentsDevice B)
 
     RCS(A, B, x, y, z);
 }
+
+__global__ void RCSReferenceKernel(const MomentsDevice A, MomentsDevice B)
+{
+    const label_t x = threadIdx.x + blockIdx.x * blockDim.x;
+    const label_t y = threadIdx.y + blockIdx.y * blockDim.y;
+    const label_t z = threadIdx.z + blockIdx.z * blockDim.z;
+
+    if (interior(x, y, z))
+    {
+        return;
+    }
+
+    RCS_reference(A, B, x, y, z);
+}

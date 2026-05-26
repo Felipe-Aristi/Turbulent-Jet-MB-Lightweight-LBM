@@ -23,19 +23,19 @@ __device__ __forceinline__ void inlet_bc_calculation(MomentsDevice A, const labe
 
     const real_t uyB = isJet(x, z) * jet_velocity;
 
-    A.rho[idB] = rho0;
+    A.m[midx(idB, RHO)] = rho0;
 
-    A.ux[idB] = static_cast<real_t>(0);
-    A.uy[idB] = uyB;
-    A.uz[idB] = static_cast<real_t>(0);
+    A.m[midx(idB, UX)] = static_cast<real_t>(0);
+    A.m[midx(idB, UY)] = uyB;
+    A.m[midx(idB, UZ)] = static_cast<real_t>(0);
 
     // Non-equilibrium extrapolation from the nearest fluid node.
-    A.Pixx[idB] = A.Pixx[idF];
-    A.Pixy[idB] = A.Pixy[idF];
-    A.Piyy[idB] = A.Piyy[idF];
-    A.Piyz[idB] = A.Piyz[idF];
-    A.Pizz[idB] = A.Pizz[idF];
-    A.Pixz[idB] = A.Pixz[idF];
+    A.m[midx(idB, PIXX)] = A.m[midx(idF, PIXX)];
+    A.m[midx(idB, PIXY)] = A.m[midx(idF, PIXY)];
+    A.m[midx(idB, PIYY)] = A.m[midx(idF, PIYY)];
+    A.m[midx(idB, PIYZ)] = A.m[midx(idF, PIYZ)];
+    A.m[midx(idB, PIZZ)] = A.m[midx(idF, PIZZ)];
+    A.m[midx(idB, PIXZ)] = A.m[midx(idF, PIXZ)];
 }
 
 // =======================================================
@@ -50,18 +50,18 @@ __device__ __forceinline__ void outlet_neumann_bc_calculation(MomentsDevice A, c
     const label_t idB = idx(x, yB, z);
     const label_t idF = idx(x, yF, z);
 
-    A.rho[idB] = A.rho[idF];
+    A.m[midx(idB, RHO)] = A.m[midx(idF, RHO)];
 
-    A.ux[idB] = A.ux[idF];
-    A.uy[idB] = A.uy[idF];
-    A.uz[idB] = A.uz[idF];
+    A.m[midx(idB, UX)] = A.m[midx(idF, UX)];
+    A.m[midx(idB, UY)] = A.m[midx(idF, UY)];
+    A.m[midx(idB, UZ)] = A.m[midx(idF, UZ)];
 
-    A.Pixx[idB] = A.Pixx[idF];
-    A.Pixy[idB] = A.Pixy[idF];
-    A.Piyy[idB] = A.Piyy[idF];
-    A.Piyz[idB] = A.Piyz[idF];
-    A.Pizz[idB] = A.Pizz[idF];
-    A.Pixz[idB] = A.Pixz[idF];
+    A.m[midx(idB, PIXX)] = A.m[midx(idF, PIXX)];
+    A.m[midx(idB, PIXY)] = A.m[midx(idF, PIXY)];
+    A.m[midx(idB, PIYY)] = A.m[midx(idF, PIYY)];
+    A.m[midx(idB, PIYZ)] = A.m[midx(idF, PIYZ)];
+    A.m[midx(idB, PIZZ)] = A.m[midx(idF, PIZZ)];
+    A.m[midx(idB, PIXZ)] = A.m[midx(idF, PIXZ)];
 }
 
 #endif

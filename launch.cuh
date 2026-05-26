@@ -81,4 +81,11 @@ inline void launch_RCS(const MomentsDevice A, MomentsDevice B, const CudaConfig 
     CUDA_CHECK(cudaGetLastError());
 }
 
+inline void launch_RCSReference(const MomentsDevice A, MomentsDevice B, const CudaConfig &cfg)
+{
+    RCSReferenceKernel<<<cfg.grid, cfg.block>>>(A, B);
+
+    CUDA_CHECK(cudaGetLastError());
+}
+
 #endif

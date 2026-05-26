@@ -6,6 +6,7 @@
 
 #include "constants.cuh"
 #include "utilities/cudaUtilities.cuh"
+#include "utilities/indexing.cuh"
 
 // =======================================================
 // Device moments
@@ -13,18 +14,7 @@
 
 struct MomentsDevice
 {
-    real_t *__restrict__ rho = nullptr;
-
-    real_t *__restrict__ ux = nullptr;
-    real_t *__restrict__ uy = nullptr;
-    real_t *__restrict__ uz = nullptr;
-
-    real_t *__restrict__ Pixx = nullptr;
-    real_t *__restrict__ Pixy = nullptr;
-    real_t *__restrict__ Piyy = nullptr;
-    real_t *__restrict__ Piyz = nullptr;
-    real_t *__restrict__ Pizz = nullptr;
-    real_t *__restrict__ Pixz = nullptr;
+    real_t *__restrict__ m = nullptr;
 };
 
 // =======================================================
@@ -56,67 +46,20 @@ struct LbmHost
 
 inline void allocate_device(MomentsDevice &d)
 {
-    auto allocate_array = []()
-    {
-        real_t *ptr = nullptr;
-        CUDA_CHECK(cudaMalloc(reinterpret_cast<void **>(&ptr), bytesCell));
-        return ptr;
-    };
-
-    d.rho = allocate_array();
-
-    d.ux = allocate_array();
-    d.uy = allocate_array();
-    d.uz = allocate_array();
-
-    d.Pixx = allocate_array();
-    d.Pixy = allocate_array();
-    d.Piyy = allocate_array();
-    d.Piyz = allocate_array();
-    d.Pizz = allocate_array();
-    d.Pixz = allocate_array();
+    real_t *m = nullptr;
+    CUDA_CHECK(cudaMalloc(reinterpret_cast<void **>(&m), bytesMoments));
+    d.m = m;
 }
 
 inline void zero_device(const MomentsDevice &d)
 {
-    CUDA_CHECK(cudaMemset(d.rho, 0, bytesCell));
-
-    CUDA_CHECK(cudaMemset(d.ux, 0, bytesCell));
-    CUDA_CHECK(cudaMemset(d.uy, 0, bytesCell));
-    CUDA_CHECK(cudaMemset(d.uz, 0, bytesCell));
-
-    CUDA_CHECK(cudaMemset(d.Pixx, 0, bytesCell));
-    CUDA_CHECK(cudaMemset(d.Pixy, 0, bytesCell));
-    CUDA_CHECK(cudaMemset(d.Piyy, 0, bytesCell));
-    CUDA_CHECK(cudaMemset(d.Piyz, 0, bytesCell));
-    CUDA_CHECK(cudaMemset(d.Pizz, 0, bytesCell));
-    CUDA_CHECK(cudaMemset(d.Pixz, 0, bytesCell));
+    CUDA_CHECK(cudaMemset(d.m, 0, bytesMoments));
 }
 
 inline void free_device(MomentsDevice &d)
 {
-    if (d.rho)
-        CUDA_CHECK(cudaFree(d.rho));
-
-    if (d.ux)
-        CUDA_CHECK(cudaFree(d.ux));
-    if (d.uy)
-        CUDA_CHECK(cudaFree(d.uy));
-    if (d.uz)
-        CUDA_CHECK(cudaFree(d.uz));
-
-    if (d.Pixx)
-        CUDA_CHECK(cudaFree(d.Pixx));
-    if (d.Pixy)
-        CUDA_CHECK(cudaFree(d.Pixy));
-    if (d.Piyy)
-        CUDA_CHECK(cudaFree(d.Piyy));
-    if (d.Piyz)
-        CUDA_CHECK(cudaFree(d.Piyz));
-    if (d.Pizz)
-        CUDA_CHECK(cudaFree(d.Pizz));
-    if (d.Pixz)
-        CUDA_CHECK(cudaFree(d.Pixz));
+    if (d.m)
+        CUDA_CHECK(cudaFree(d.m));
 
     d = MomentsDevice{};
 }
@@ -197,11 +140,29 @@ inline void swap_moments(MomentsDevice &A, MomentsDevice &B) noexcept
 
 inline void copy_out_D2H(LbmHost &h, const MomentsDevice &d)
 {
-    CUDA_CHECK(cudaMemcpy(h.rho, d.rho, bytesCell, cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(
+        h.rho,
+        d.m + midx(0, RHO),
+        bytesCell,
+        cudaMemcpyDeviceToHost));
 
-    CUDA_CHECK(cudaMemcpy(h.ux, d.ux, bytesCell, cudaMemcpyDeviceToHost));
-    CUDA_CHECK(cudaMemcpy(h.uy, d.uy, bytesCell, cudaMemcpyDeviceToHost));
-    CUDA_CHECK(cudaMemcpy(h.uz, d.uz, bytesCell, cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(
+        h.ux,
+        d.m + midx(0, UX),
+        bytesCell,
+        cudaMemcpyDeviceToHost));
+
+    CUDA_CHECK(cudaMemcpy(
+        h.uy,
+        d.m + midx(0, UY),
+        bytesCell,
+        cudaMemcpyDeviceToHost));
+
+    CUDA_CHECK(cudaMemcpy(
+        h.uz,
+        d.m + midx(0, UZ),
+        bytesCell,
+        cudaMemcpyDeviceToHost));
 }
 
 #endif

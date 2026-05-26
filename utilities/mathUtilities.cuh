@@ -17,6 +17,15 @@ __device__ __forceinline__ bool isJet(const label_t x, const label_t z) noexcept
     return (dx * dx + dz * dz) <= (jet_radius * jet_radius) ? 1 : 0;
 }
 
+// ===================================================
+// Hot arithmetic helpers
+// ===================================================
+
+__device__ __forceinline__ real_t fma_rn(const real_t a, const real_t b, const real_t c) noexcept
+{
+    return __fmaf_rn(a, b, c);
+}
+
 // =======================================================
 // Sponge layer
 // =======================================================

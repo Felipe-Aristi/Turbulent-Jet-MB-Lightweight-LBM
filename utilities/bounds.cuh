@@ -2,6 +2,7 @@
 #define BOUNDS_CUH
 
 #include "../constants.cuh"
+#include "../stencil_ct.cuh"
 #include "indexing.cuh"
 
 // =======================================================
@@ -29,6 +30,45 @@ __device__ [[nodiscard]] constexpr inline bool inlet_outlet_interior(const label
 // =======================================================
 //  Periodic boundary conditions
 // =======================================================
+
+__host__ __device__ [[nodiscard]] constexpr inline bool is_power_of_two(const label_t n) noexcept
+{
+    return n > static_cast<label_t>(0) && (n & (n - static_cast<label_t>(1))) == static_cast<label_t>(0);
+}
+
+template <label_t N>
+__host__ __device__ [[nodiscard]] __forceinline__ constexpr label_t periodic_pull_ghost(const label_t a,
+                                                                                        const int c) noexcept
+{
+    // Periodic dimensions keep ghost planes at 0 and N-1, so the bitmask path
+    // is valid when the active interval [1, N-2] has power-of-two length.
+    constexpr label_t active_n = N - static_cast<label_t>(2);
+
+    if constexpr (is_power_of_two(active_n))
+    {
+        const label_t shifted =
+            static_cast<label_t>(static_cast<int>(a - static_cast<label_t>(1)) - c);
+
+        return static_cast<label_t>((shifted & (active_n - static_cast<label_t>(1))) +
+                                    static_cast<label_t>(1));
+    }
+    else
+    {
+        const label_t b = static_cast<label_t>(static_cast<int>(a) - c);
+
+        if (b == static_cast<label_t>(0))
+        {
+            return N - static_cast<label_t>(2);
+        }
+
+        if (b == N - static_cast<label_t>(1))
+        {
+            return static_cast<label_t>(1);
+        }
+
+        return b;
+    }
+}
 
 __host__ __device__ [[nodiscard]] constexpr inline label_t wrapx(const label_t x) noexcept
 {
@@ -136,9 +176,9 @@ __device__ [[nodiscard]] __forceinline__ label_t pullidPeri(const label_t x,
                                                             const label_t z) noexcept
 {
     return idx(
-        wrapx(pullx<I>(x)),
+        periodic_pull_ghost<NX>(x, D3Q27::cx<I>()),
         pully<I>(y),
-        wrapz(pullz<I>(z)));
+        periodic_pull_ghost<NZ>(z, D3Q27::cz<I>()));
 
     // wrapy(pully<I>(y)),
 }

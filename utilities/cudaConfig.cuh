@@ -9,15 +9,15 @@
 #include "cudaUtilities.cuh"
 
 #ifndef LBM_BLOCK_X
-#define LBM_BLOCK_X 32
+#define LBM_BLOCK_X 8
 #endif
 
 #ifndef LBM_BLOCK_Y
-#define LBM_BLOCK_Y 4
+#define LBM_BLOCK_Y 8
 #endif
 
 #ifndef LBM_BLOCK_Z
-#define LBM_BLOCK_Z 4
+#define LBM_BLOCK_Z 8
 #endif
 
 __host__ __device__ __forceinline__ int ceil_div(size_t a, size_t b)

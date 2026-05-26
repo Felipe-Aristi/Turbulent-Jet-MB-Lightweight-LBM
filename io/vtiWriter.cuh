@@ -316,25 +316,25 @@ inline void write_midplane_jet_vti_step_device(
 
     CUDA_CHECK(cudaMemcpy(
         rho_slice.data(),
-        d.rho + base_id,
+        d.m + midx(base_id, RHO),
         slice_cells * sizeof(real_t),
         cudaMemcpyDeviceToHost));
 
     CUDA_CHECK(cudaMemcpy(
         ux_slice.data(),
-        d.ux + base_id,
+        d.m + midx(base_id, UX),
         slice_cells * sizeof(real_t),
         cudaMemcpyDeviceToHost));
 
     CUDA_CHECK(cudaMemcpy(
         uy_slice.data(),
-        d.uy + base_id,
+        d.m + midx(base_id, UY),
         slice_cells * sizeof(real_t),
         cudaMemcpyDeviceToHost));
 
     CUDA_CHECK(cudaMemcpy(
         uz_slice.data(),
-        d.uz + base_id,
+        d.m + midx(base_id, UZ),
         slice_cells * sizeof(real_t),
         cudaMemcpyDeviceToHost));
 

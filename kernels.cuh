@@ -25,4 +25,6 @@ __global__ void JetBoundaryConditions(MomentsDevice A);
 
 __global__ void RCSKernel(const MomentsDevice A, MomentsDevice B);
 
+__global__ void RCSReferenceKernel(const MomentsDevice A, MomentsDevice B);
+
 #endif
